@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+
+fail() {
+    echo "rcutest: $1" >&2
+    echo "Set RCUTEST_PREFIX to the CUTEst installation containing include/ and lib/." >&2
+    exit 1
+}
+
+case $(uname -s) in
+    Darwin) suffix=dylib; dl= ;;
+    Linux) suffix=so; dl=-ldl ;;
+    *) fail "This interface supports macOS and Linux." ;;
+esac
+
+prefix=${RCUTEST_PREFIX:-}
+if [ -z "$prefix" ]; then
+    for dir in /usr/local /opt/homebrew /usr; do
+        if [ -f "$dir/include/cutest.h" ] && [ -f "$dir/lib/libcutest_double.$suffix" ]; then
+            prefix=$dir
+            break
+        fi
+    done
+fi
+[ -n "$prefix" ] && [ -r "$prefix/include/cutest.h" ] || fail "Cannot find include/cutest.h."
+prefix=$(cd "$prefix" && pwd -P)
+lib="$prefix/lib/libcutest_double.$suffix"
+[ -r "$lib" ] || fail "Cannot find $lib. A shared double-precision library is required."
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/rcutest-config.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+cat > "$tmp/check.c" <<'END'
+#include <stdbool.h>
+#include <cutest.h>
+/* Require the shared loader and all entry points used by the bridge. */
+#define REQUIRE(f) do { void (*volatile fp)(void) = (void (*)(void)) f; if (!fp) return 1; } while (0)
+int main(void) {
+    REQUIRE(CUTEST_load_routines);
+    REQUIRE(CUTEST_unload_routines);
+    REQUIRE(FORTRAN_open);
+    REQUIRE(FORTRAN_close);
+    REQUIRE(CUTEST_cdimen);
+    REQUIRE(CUTEST_usetup);
+    REQUIRE(CUTEST_uterminate);
+    REQUIRE(CUTEST_probname);
+    REQUIRE(CUTEST_ufn);
+    REQUIRE(CUTEST_ugr);
+    REQUIRE(CUTEST_uofg);
+    REQUIRE(CUTEST_uhprod);
+    return 0;
+}
+END
+compiler=$("$R_HOME/bin/R" CMD config CC)
+# R can configure CC as a command with arguments.
+# shellcheck disable=SC2086
+if ! $compiler -I"$prefix/include" "$tmp/check.c" "$lib" "-Wl,-rpath,$prefix/lib" -o "$tmp/check" ||
+    ! "$tmp/check"; then
+    fail "Cannot link or load CUTEst. Check the header, shared loader symbols and Fortran runtime."
+fi
+
+cat > src/Makevars <<END
+PKG_CPPFLAGS = -I"$prefix/include"
+PKG_LIBS = "$lib" "-Wl,-rpath,$prefix/lib" $dl
+END
