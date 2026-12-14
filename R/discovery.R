@@ -92,7 +92,7 @@ cutest_check <- function(build = FALSE, sif_dir = NULL) {
     )
   }
   result <- rbind(
-    check("bridge", getLoadedDLLs()[["rcutest"]][["path"]]),
+    check("bridge", paste("CUTEst", .Call(C_cutest_version))),
     check("sifdecoder", decoder_path()),
     check("Fortran", fortran_compiler()),
     check("SIF", sif_directory(sif_dir))
@@ -106,7 +106,8 @@ cutest_check <- function(build = FALSE, sif_dir = NULL) {
           sprintf("n = %d, initial value = %g", length(p$x0), p$fn(p$x0))
         },
         params = list(N = 100L),
-        sif_dir = sif_dir
+        sif_dir = sif_dir,
+        rebuild = TRUE
       )
     )
     result <- rbind(result, smoke)

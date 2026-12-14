@@ -12,10 +12,18 @@ with_cutest(
   params = list(),
   force = FALSE,
   sif_dir = NULL,
-  start = 1L
+  start = 1L,
+  rebuild = FALSE
 )
 
-cutest_open(name, params = list(), force = FALSE, sif_dir = NULL, start = 1L)
+cutest_open(
+  name,
+  params = list(),
+  force = FALSE,
+  sif_dir = NULL,
+  start = 1L,
+  rebuild = FALSE
+)
 
 cutest_close(p)
 }
@@ -36,6 +44,11 @@ definition may impose further restrictions.}
 
 \item{start}{Starting vector number, from 1 to 3. For alternate starts the
 decoder must confirm that the requested vector exists.}
+
+\item{rebuild}{Recompile even if a matching build is cached. Set the
+\code{rcutest.cache_dir} option to a trusted private directory or \code{FALSE}
+to disable the cache. The default is \code{RCUTEST_CACHE_DIR} if set, then
+\code{tools::R_user_dir("rcutest", "cache")}.}
 
 \item{p}{Problem returned by \code{cutest_open()}.}
 }

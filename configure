@@ -29,6 +29,7 @@ lib="$prefix/lib/libcutest_double.$suffix"
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/rcutest-config.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
+export TMPDIR="$tmp"
 cat > "$tmp/check.c" <<'END'
 #include <stdbool.h>
 #include <cutest.h>

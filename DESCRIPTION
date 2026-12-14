@@ -14,7 +14,8 @@ Imports:
     digest,
     processx
 Suggests:
-    testthat (>= 3.2.0)
+    testthat (>= 3.2.0),
+    withr
 SystemRequirements: CUTEst (shared double-precision library and headers),
     SIFDecode (standalone sifdecoder), Fortran compiler, macOS or Linux
 Config/testthat/edition: 3

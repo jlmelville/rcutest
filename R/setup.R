@@ -54,6 +54,7 @@ run_tool <- function(command, args, dir, step) {
     command,
     args,
     wd = dir,
+    env = c("current", TMPDIR = dir),
     stderr_to_stdout = TRUE,
     error_on_status = FALSE
   )
@@ -104,14 +105,13 @@ build_problem <- function(dir, decoder, file, selection, start) {
   if (!length(sources)) {
     stop("Decoder produced no Fortran files", call. = FALSE)
   }
-  model <- paste0("model", .Platform$dynlib.ext)
+  paths <- problem_files(dir)
   run_tool(
     file.path(R.home("bin"), "R"),
-    c("CMD", "SHLIB", "-o", model, sources),
+    c("CMD", "SHLIB", "-o", basename(paths[1L]), sources),
     dir,
     "Fortran compilation"
   )
-  paths <- file.path(dir, c(model, "OUTSDIF.d"))
   if (!isTRUE(all(file.size(paths) > 0))) {
     stop("Missing or empty problem library or OUTSDIF.d", call. = FALSE)
   }

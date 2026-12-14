@@ -16,6 +16,10 @@
 #'   `MASTSIF`. Generated code executes in this R process.
 #' @param start Starting vector number, from 1 to 3. For alternate starts the
 #'   decoder must confirm that the requested vector exists.
+#' @param rebuild Recompile even if a matching build is cached. Set the
+#'   `rcutest.cache_dir` option to a trusted private directory or `FALSE`
+#'   to disable the cache. The default is `RCUTEST_CACHE_DIR` if set, then
+#'   `tools::R_user_dir("rcutest", "cache")`.
 #' @param p Problem returned by `cutest_open()`.
 #'
 #' @return `with_cutest()` returns the value of `FUN(p)`. The problem passed to
@@ -49,12 +53,13 @@ with_cutest <- function(
   params = list(),
   force = FALSE,
   sif_dir = NULL,
-  start = 1L
+  start = 1L,
+  rebuild = FALSE
 ) {
   if (!is.function(FUN)) {
     stop("FUN must be a function", call. = FALSE)
   }
-  p <- cutest_open(name, params, force, sif_dir, start)
+  p <- cutest_open(name, params, force, sif_dir, start, rebuild)
   complete <- FALSE
   on.exit({
     if (complete) cutest_close(p) else try(cutest_close(p), silent = TRUE)
@@ -71,7 +76,8 @@ cutest_open <- function(
   params = list(),
   force = FALSE,
   sif_dir = NULL,
-  start = 1L
+  start = 1L,
+  rebuild = FALSE
 ) {
   handle <- .Call(C_reserve_problem)
   complete <- FALSE
@@ -84,17 +90,28 @@ cutest_open <- function(
   ) {
     stop("start must be 1, 2 or 3", call. = FALSE)
   }
+  if (!is.logical(rebuild) || length(rebuild) != 1L || is.na(rebuild)) {
+    stop("rebuild must be TRUE or FALSE", call. = FALSE)
+  }
   path <- sif_path(name, sif_dir)
   decoder <- decoder_path()
   dir <- build_directory()
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   file <- basename(path)
   source <- stage_sif(path, dir)
-  hash <- digest::digest(file = source, algo = "sha256")
+  hash <- sha256(source)
   choices <- parameter_choices(decoder, file, dir)
   selection <- resolve_parameters(choices, params, force)
-  files <- build_problem(dir, decoder, file, selection, start)
+  entry <- cache_entry(hash, decoder, selection, start)
+  files <- problem_files(dir)
+  hit <- !rebuild && restore_pair(entry, files)
+  if (!hit) {
+    build_problem(dir, decoder, file, selection, start)
+  }
   data <- .Call(C_start_problem, handle, files[1L], files[2L])
+  if (!hit) {
+    publish_pair(entry, files)
+  }
   n <- length(data[[1L]])
   p <- problem_callbacks(handle, n)
   p$x0 <- data[[1L]]

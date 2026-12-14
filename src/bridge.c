@@ -197,7 +197,15 @@ static SEXP product(SEXP handle, SEXP x, SEXP v) {
     return result;
 }
 
+#define STRINGIFY_(value) #value
+#define STRINGIFY(value) STRINGIFY_(value)
+
+static SEXP cutest_version(void) {
+    return Rf_mkString(STRINGIFY(CUTEST_VERSION));
+}
+
 static const R_CallMethodDef methods[] = {
+    {"cutest_version", (DL_FUNC) &cutest_version, 0},
     {"reserve_problem", (DL_FUNC) &reserve_problem, 0},
     {"start_problem", (DL_FUNC) &start_problem, 3},
     {"end_problem", (DL_FUNC) &end_problem, 1},

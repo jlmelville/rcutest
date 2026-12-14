@@ -21,13 +21,17 @@ From a local source checkout, point the installer at the directory containing
 export RCUTEST_PREFIX=/path/to/cutest
 export RCUTEST_SIFDECODER=/path/to/bin/sifdecoder
 export RCUTEST_SIF_DIR=/path/to/sif
-R CMD INSTALL .
+R CMD INSTALL --preclean .
 ```
 
 The installer also looks in `/usr/local`, `/opt/homebrew` and `/usr`.
 At runtime the decoder defaults to `sifdecoder` on your path and the SIF
 directory defaults to `MASTSIF`. Set the R options `rcutest.sifdecoder` and
 `rcutest.sif_dir` to override those settings for a session.
+
+The tested configuration uses Apple silicon, R 4.6.2, CUTEst 2.7.2,
+SIFDecode 3.1.2 and GNU Fortran 16.2. The Linux build still needs
+verification.
 
 ## Find a problem
 
@@ -78,3 +82,15 @@ cutest_close(p)
 Only one problem can be open per R process. Inside a function that manages
 its own problem, call `on.exit(cutest_close(p), add = TRUE)` immediately after
 opening. At the console, close the problem explicitly before opening another.
+
+## Reuse compiled problems
+
+The first call builds a problem in a temporary directory. Later calls can
+reuse the matching library and decoded data in
+`tools::R_user_dir("rcutest", "cache")`. Use a private, trusted directory for
+this executable cache. Set `RCUTEST_CACHE_DIR` or the `rcutest.cache_dir`
+option to choose another location. Set `options(rcutest.cache_dir = FALSE)`
+to build each time without writing a persistent cache.
+
+Use `rebuild = TRUE` on either opening function to refresh a build. This
+is independent of `force`, which controls unlisted SIF parameter values.
