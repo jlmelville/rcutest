@@ -11,7 +11,8 @@
 #'   flag. Missing classification information gives `NA`. Unpack compressed
 #'   files before opening them. `cutest_parameters()` returns one row for each
 #'   listed choice, with parameter `name`, numeric `value`, decoder `literal`
-#'   and logical `integer` and `default` flags.
+#'   and logical `integer` and `default` flags. If a file assigns a parameter
+#'   more than once, the last active assignment is marked as the default.
 #' @examples
 #' \dontrun{
 #' catalog <- cutest_catalog()

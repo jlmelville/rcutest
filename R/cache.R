@@ -26,9 +26,11 @@ cache_entry <- function(hash, decoder, selection, start) {
   # Hash the actual decoder and compiler drivers, including local builds
   # that report the same version. Bump the format if the build recipe changes.
   key <- list(
-    format = 1L,
+    format = 2L,
     source = hash,
-    params = selection$params,
+    # The source contains the defaults. Key overrides by the exact decoder
+    # arguments so a request cannot alias an unmodified SIF.
+    overrides = selection$args,
     start = as.integer(start),
     platform = R.version$platform,
     r = R.version.string,

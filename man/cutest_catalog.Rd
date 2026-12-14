@@ -22,7 +22,8 @@ cutest_parameters(name, sif_dir = NULL)
 flag. Missing classification information gives \code{NA}. Unpack compressed
 files before opening them. \code{cutest_parameters()} returns one row for each
 listed choice, with parameter \code{name}, numeric \code{value}, decoder \code{literal}
-and logical \code{integer} and \code{default} flags.
+and logical \code{integer} and \code{default} flags. If a file assigns a parameter
+more than once, the last active assignment is marked as the default.
 }
 \description{
 \code{cutest_catalog()} lists local SIF files without compiling them. The second

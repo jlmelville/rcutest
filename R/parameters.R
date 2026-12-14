@@ -12,12 +12,17 @@ parameter_choices <- function(decoder, file, dir) {
   if (any(!is.finite(value)) || any(!grepl("\\([IR]E\\)", rows))) {
     stop("Unsupported SIF parameter description for ", file, call. = FALSE)
   }
+  name <- sub("=.*", "", rows)
+  # -show marks every active assignment as a default. The last active
+  # assignment for each parameter supersedes the earlier ones.
+  default <- grepl("-default value-", rows, fixed = TRUE)
+  default[default] <- !duplicated(name[default], fromLast = TRUE)
   data.frame(
-    name = sub("=.*", "", rows),
+    name = name,
     value = value,
     literal = literal,
     integer = grepl("(IE)", rows, fixed = TRUE),
-    default = grepl("-default value-", rows, fixed = TRUE)
+    default = default
   )
 }
 
