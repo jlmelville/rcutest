@@ -22,7 +22,9 @@ if [ -z "$prefix" ]; then
         fi
     done
 fi
-[ -n "$prefix" ] && [ -r "$prefix/include/cutest.h" ] || fail "Cannot find include/cutest.h."
+if [ -z "$prefix" ] || [ ! -r "$prefix/include/cutest.h" ]; then
+    fail "Cannot find include/cutest.h."
+fi
 prefix=$(cd "$prefix" && pwd -P)
 lib="$prefix/lib/libcutest_double.$suffix"
 [ -r "$lib" ] || fail "Cannot find $lib. A shared double-precision library is required."
