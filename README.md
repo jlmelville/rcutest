@@ -105,10 +105,11 @@ cutest_check(build = TRUE)
 Look for `TRUE` in the `ok` column and an initial value of 297 for ARWHEAD.
 Use `cutest_check()` without the build if you don't have that file.
 
-The examples have been tested on Apple silicon with R 4.6.2, CUTEst 2.7.2,
-SIFDecode 3.1.2 and GNU Fortran 16.2. Linux verification is pending.
-The [Linux CI setup script](.github/download-cutest.sh) downloads the
-x86-64 libraries, decoder and three test problems into a new directory.
+The package passed its tests with R 4.6.2, CUTEst 2.7.2 and SIFDecode 3.1.2
+on macOS (Apple silicon, GNU Fortran 16.2) and Ubuntu 24.04 (x86-64, GNU
+Fortran 13.3). The [Linux CI setup script](.github/download-cutest.sh)
+downloads the x86-64 libraries, decoder and three test problems into a
+new directory.
 
 ## License and acknowledgments
 
