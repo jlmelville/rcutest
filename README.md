@@ -80,22 +80,43 @@ need three parts of the CUTEst distribution.
   The examples use `ARWHEAD.SIF` and `SROSENBR.SIF`. Use files you trust.
   The decoder generates Fortran code that runs in your R process.
 
-Install the R dependencies with `install.packages(c("digest", "processx"))`.
-From the root of the source checkout, adjust these paths and run
+### Tell R where to find CUTEst
 
-```sh
-export RCUTEST_PREFIX=/path/to/cutest
-export RCUTEST_SIFDECODER=/path/to/bin/sifdecoder
-export RCUTEST_SIF_DIR=/path/to/sif
-R CMD INSTALL --preclean .
+The installer looks for the CUTEst headers and library in `/usr/local`,
+`/opt/homebrew` and `/usr`. When you open a problem, rcutest looks for
+`sifdecoder` on your `PATH` and uses `MASTSIF` for the SIF directory.
+If those defaults work for you, [skip to installation](#install-from-github).
+
+Otherwise, add the paths to `~/.Renviron` so R remembers them between
+sessions. If everything is under one directory, you only need to change
+the first line of this example.
+
+```text
+RCUTEST_PREFIX=/path/to/cutest
+RCUTEST_SIFDECODER=${RCUTEST_PREFIX}/bin/sifdecoder
+RCUTEST_SIF_DIR=${RCUTEST_PREFIX}/sif
 ```
 
-The installer also searches `/usr/local`, `/opt/homebrew` and `/usr`.
-Keep the shared library in place after installation. R needs the decoder
-and SIF paths each session. They default to `sifdecoder` on your search
-path and the `MASTSIF` environment variable.
+If the decoder or SIF files are elsewhere, use their full paths instead.
+Keep the shared library in place after installation. If you start R in a
+project with its own `.Renviron`, R reads that file in place of
+`~/.Renviron`.
 
-Start R from the same shell and run
+### Install from GitHub
+
+We recommend [pak](https://pak.r-lib.org/) to install rcutest and its R
+dependencies. If you don't already have pak, run `install.packages("pak")`.
+
+**Start a fresh R session** after editing `~/.Renviron`. If you prefer to
+set `RCUTEST_PREFIX` with `Sys.setenv()`, do that before your first call
+to pak in the session. Otherwise pak's background process can miss the new
+setting and the installer won't find `cutest.h`.
+
+```r
+pak::pak("jlmelville/rcutest")
+```
+
+### Check the installation
 
 ```r
 library(rcutest)
