@@ -41,6 +41,9 @@ sif_path <- function(name, sif_dir) {
   }
   path <- file.path(sif_directory(sif_dir), paste0(name, ".SIF"))
   if (!file.exists(path) || dir.exists(path)) {
+    if (any(file.exists(paste0(path, c(".gz", ".bz2", ".xz", ".Z"))))) {
+      stop("Unpack the compressed SIF file for ", name, call. = FALSE)
+    }
     stop("Cannot find SIF file: ", path, call. = FALSE)
   }
   path
@@ -67,8 +70,10 @@ run_tool <- function(command, args, dir, step) {
   result$stdout
 }
 
-build_problem <- function(dir, decoder, file, selection) {
-  args <- c("-dp", selection$args, file)
+build_problem <- function(dir, decoder, file, selection, start) {
+  # Without this count the decoder silently substitutes start 1.
+  alternate <- if (start != 1L) c("-st", as.character(start), "-o", "1")
+  args <- c("-dp", alternate, selection$args, file)
   output <- run_tool(decoder, args, dir, "SIF decoding")
   if (
     !grepl("File successfully decoded", output, fixed = TRUE) ||
@@ -79,6 +84,21 @@ build_problem <- function(dir, decoder, file, selection) {
       output,
       call. = FALSE
     )
+  }
+  if (start != 1L) {
+    lines <- strsplit(output, "\n", fixed = TRUE)[[1L]]
+    header <- grep("nconst.*nstart", lines)[1L]
+    counts <- strsplit(trimws(lines[header + 1L]), "[[:space:]]+")[[1L]]
+    available <- suppressWarnings(as.integer(counts[4L]))
+    if (is.na(available) || available < start) {
+      stop(
+        "Cannot confirm starting vector ",
+        start,
+        " for ",
+        file,
+        call. = FALSE
+      )
+    }
   }
   sources <- list.files(dir, pattern = "\\.f$")
   if (!length(sources)) {
@@ -96,4 +116,20 @@ build_problem <- function(dir, decoder, file, selection) {
     stop("Missing or empty problem library or OUTSDIF.d", call. = FALSE)
   }
   paths
+}
+
+build_directory <- function() {
+  dir <- tempfile("rcutest-")
+  if (!dir.create(dir, mode = "0700")) {
+    stop("Cannot create temporary build directory", call. = FALSE)
+  }
+  dir
+}
+
+stage_sif <- function(path, dir) {
+  source <- file.path(dir, basename(path))
+  if (!file.copy(path, source)) {
+    stop("Cannot copy ", path, call. = FALSE)
+  }
+  source
 }

@@ -6,9 +6,16 @@
 \alias{cutest_close}
 \title{Evaluate a local CUTEst problem}
 \usage{
-with_cutest(name, FUN, params = list(), force = FALSE, sif_dir = NULL)
+with_cutest(
+  name,
+  FUN,
+  params = list(),
+  force = FALSE,
+  sif_dir = NULL,
+  start = 1L
+)
 
-cutest_open(name, params = list(), force = FALSE, sif_dir = NULL)
+cutest_open(name, params = list(), force = FALSE, sif_dir = NULL, start = 1L)
 
 cutest_close(p)
 }
@@ -26,6 +33,9 @@ definition may impose further restrictions.}
 \item{sif_dir}{Directory of trusted local SIF files. Defaults to option
 \code{rcutest.sif_dir}, then environment variable \code{RCUTEST_SIF_DIR}, then
 \code{MASTSIF}. Generated code executes in this R process.}
+
+\item{start}{Starting vector number, from 1 to 3. For alternate starts the
+decoder must confirm that the requested vector exists.}
 
 \item{p}{Problem returned by \code{cutest_open()}.}
 }

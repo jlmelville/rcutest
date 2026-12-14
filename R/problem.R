@@ -14,6 +14,8 @@
 #' @param sif_dir Directory of trusted local SIF files. Defaults to option
 #'   `rcutest.sif_dir`, then environment variable `RCUTEST_SIF_DIR`, then
 #'   `MASTSIF`. Generated code executes in this R process.
+#' @param start Starting vector number, from 1 to 3. For alternate starts the
+#'   decoder must confirm that the requested vector exists.
 #' @param p Problem returned by `cutest_open()`.
 #'
 #' @return `with_cutest()` returns the value of `FUN(p)`. The problem passed to
@@ -46,12 +48,13 @@ with_cutest <- function(
   FUN,
   params = list(),
   force = FALSE,
-  sif_dir = NULL
+  sif_dir = NULL,
+  start = 1L
 ) {
   if (!is.function(FUN)) {
     stop("FUN must be a function", call. = FALSE)
   }
-  p <- cutest_open(name, params, force, sif_dir)
+  p <- cutest_open(name, params, force, sif_dir, start)
   complete <- FALSE
   on.exit({
     if (complete) cutest_close(p) else try(cutest_close(p), silent = TRUE)
@@ -63,34 +66,51 @@ with_cutest <- function(
 
 #' @rdname with_cutest
 #' @export
-cutest_open <- function(name, params = list(), force = FALSE, sif_dir = NULL) {
+cutest_open <- function(
+  name,
+  params = list(),
+  force = FALSE,
+  sif_dir = NULL,
+  start = 1L
+) {
   handle <- .Call(C_reserve_problem)
   complete <- FALSE
   on.exit(if (!complete) try(.Call(C_end_problem, handle), silent = TRUE))
+  if (
+    !is.numeric(start) ||
+      length(start) != 1L ||
+      !is.null(dim(start)) ||
+      !(start %in% 1:3)
+  ) {
+    stop("start must be 1, 2 or 3", call. = FALSE)
+  }
   path <- sif_path(name, sif_dir)
   decoder <- decoder_path()
-  dir <- tempfile("rcutest-")
-  if (!dir.create(dir, mode = "0700")) {
-    stop("Cannot create temporary build directory", call. = FALSE)
-  }
+  dir <- build_directory()
   on.exit(unlink(dir, recursive = TRUE), add = TRUE)
   file <- basename(path)
-  source <- file.path(dir, file)
-  if (!file.copy(path, source)) {
-    stop("Cannot copy ", path, call. = FALSE)
-  }
+  source <- stage_sif(path, dir)
   hash <- digest::digest(file = source, algo = "sha256")
   choices <- parameter_choices(decoder, file, dir)
   selection <- resolve_parameters(choices, params, force)
-  files <- build_problem(dir, decoder, file, selection)
+  files <- build_problem(dir, decoder, file, selection, start)
   data <- .Call(C_start_problem, handle, files[1L], files[2L])
   n <- length(data[[1L]])
   p <- problem_callbacks(handle, n)
   p$x0 <- data[[1L]]
   p$problem <- list(name = data[[2L]], path = path, sha256 = hash)
   p$configuration <- list(
-    requested = list(name = name, params = params, force = force),
-    effective = list(params = selection$params, n = n)
+    requested = list(
+      name = name,
+      params = params,
+      force = force,
+      start = start
+    ),
+    effective = list(
+      params = selection$params,
+      n = n,
+      start = as.integer(start)
+    )
   )
   attr(p, "handle") <- handle
   complete <- TRUE

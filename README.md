@@ -29,6 +29,25 @@ At runtime the decoder defaults to `sifdecoder` on your path and the SIF
 directory defaults to `MASTSIF`. Set the R options `rcutest.sifdecoder` and
 `rcutest.sif_dir` to override those settings for a session.
 
+## Find a problem
+
+```r
+library(rcutest)
+cutest_check()
+head(cutest_catalog())
+cutest_parameters("SROSENBR")
+```
+
+Use `cutest_check(build = TRUE)` to compile and evaluate a small ARWHEAD
+problem. Pass `sif_dir` to select a different collection for a single call.
+Classification is a hint. The package checks constraints and bounds on opening.
+
+Use the parameter names and values listed for your file. For instance,
+SROSENBR uses half the dimension as its parameter. To try an unlisted
+value of a known parameter, use `force = TRUE`. For problems with multiple
+starting points, select one with `start`. Keep `p$problem`, `p$configuration`
+and `p$x0` alongside a fit to record exactly which input you used.
+
 ## Fit a problem
 
 ```r
