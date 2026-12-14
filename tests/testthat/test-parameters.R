@@ -20,20 +20,28 @@ test_that("parameters are validated before decoding", {
 
 test_that("real coefficients change the objective at fixed dimension", {
   require_sif("GENHUMPS")
+  # The display precision must not round an unlisted decoder setting.
+  withr::local_options(list(digits = 3L))
+  unlisted <- 1.23456789
   x <- (1:5) / 10
-  for (z in c(2, 20)) {
+  for (z in c(2, 20, unlisted)) {
     with_cutest(
       "GENHUMPS",
       function(p) {
         a <- x[1:4]
         b <- x[2:5]
         expected <- sum((sin(z * a) * sin(z * b))^2 + 0.05 * (a^2 + b^2))
-        expect_equal(p$fn(x), expected)
+        expect_equal(p$fn(x), expected, tolerance = 1e-12)
         expect_equal(p$configuration$effective$params$ZETA, z)
       },
-      list(N = 5, ZETA = z)
+      list(N = 5, ZETA = z),
+      force = z == unlisted
     )
   }
+  expect_error(
+    cutest_open("GENHUMPS", list(N = 5, ZETA = 1.23456789012), force = TRUE),
+    "Cannot represent ZETA"
+  )
 })
 
 test_that("a superseded SIF default cannot alias a requested build", {

@@ -6,7 +6,17 @@
 \alias{rcutest-package}
 \title{rcutest: Evaluate Unconstrained CUTEst Problems}
 \description{
-Decode local Standard Input Format (SIF) files and evaluate unconstrained optimization problems using an installed CUTEst shared library. Supply starting points and callbacks to R optimizers.
+Test R optimizers on unconstrained problems from CUTEst. Read a local Standard Input Format (SIF) file to obtain a starting point and functions for the objective, gradient and Hessian-vector product.
+}
+\details{
+Start with \code{\link[=cutest_check]{cutest_check()}} to check your local installation. Use
+\code{\link[=cutest_catalog]{cutest_catalog()}} to find a problem and \code{\link[=cutest_parameters]{cutest_parameters()}} to see
+which settings you can change. Pass the problem to your optimizer inside
+\code{\link[=with_cutest]{with_cutest()}}.
+
+The package requires a separate CUTEst installation with a shared
+double-precision library and standard integers. Only problems without
+constraints or finite bounds are supported.
 }
 \author{
 \strong{Maintainer}: James Melville \email{jlmelville@gmail.com}

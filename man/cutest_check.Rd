@@ -7,23 +7,33 @@
 cutest_check(build = FALSE, sif_dir = NULL)
 }
 \arguments{
-\item{build}{If \code{TRUE}, also compile and evaluate the trusted local ARWHEAD
-problem with 100 variables. This requires the problem file and an unused
-CUTEst session.}
+\item{build}{If \code{TRUE}, compile and evaluate ARWHEAD with 100 variables.
+This requires \code{ARWHEAD.SIF} in the selected directory. Close any open
+problem first.}
 
 \item{sif_dir}{Directory of trusted local SIF files. Defaults to option
 \code{rcutest.sif_dir}, then environment variable \code{RCUTEST_SIF_DIR}, then
 \code{MASTSIF}. Generated code executes in this R process.}
 }
 \value{
-A data frame with \code{component}, logical \code{ok} and \code{detail} columns.
+A data frame with one row per \code{component}. When \code{ok} is \code{FALSE},
+\code{detail} gives the error message. Otherwise it reports the CUTEst header
+version, the resolved paths or the result of the optional evaluation.
+The usual starting point for ARWHEAD with 100 variables gives 297.
 }
 \description{
-The package must already be linked to a working CUTEst shared library.
-Check the decoder, R's configured Fortran compiler and the SIF directory.
-Set \code{RCUTEST_SIFDECODER} or the \code{rcutest.sifdecoder} option to override
-the \code{sifdecoder} executable on the search path.
+Once rcutest loads, use this to find out whether R can locate the decoder,
+the Fortran compiler configured for R and your problem files. Set
+\code{build = TRUE} to test the whole process from decoding to evaluation.
+}
+\details{
+To select a decoder, set the \code{rcutest.sifdecoder} option or the
+\code{RCUTEST_SIFDECODER} environment variable, in that order of precedence.
+Otherwise rcutest looks for \code{sifdecoder} on your search path.
 }
 \examples{
 cutest_check()
+}
+\seealso{
+\code{\link[=cutest_catalog]{cutest_catalog()}}, \code{\link[=with_cutest]{with_cutest()}}
 }

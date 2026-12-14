@@ -78,6 +78,7 @@ resolve_parameters <- function(choices, params, force) {
     } else {
       literal <- format(
         value,
+        digits = 12L,
         scientific = FALSE,
         trim = TRUE,
         decimal.mark = "."

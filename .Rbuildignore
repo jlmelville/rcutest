@@ -1,7 +1,9 @@
 ^\.git$
+^\.github$
 ^\.air\.toml$
 ^\.lintr$
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^src/Makevars$
 ^README\.md$
+^LICENSE\.md$

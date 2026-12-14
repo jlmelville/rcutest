@@ -4,10 +4,10 @@ Title: Evaluate Unconstrained CUTEst Problems
 Version: 0.0.0.9000
 Authors@R: person("James", "Melville", email = "jlmelville@gmail.com",
     role = c("aut", "cre"))
-Description: Decode local Standard Input Format (SIF) files and evaluate
-    unconstrained optimization problems using an installed CUTEst shared
-    library. Supply starting points and callbacks to R optimizers.
-License: file LICENSE
+Description: Test R optimizers on unconstrained problems from CUTEst. Read a
+    local Standard Input Format (SIF) file to obtain a starting point and
+    functions for the objective, gradient and Hessian-vector product.
+License: MIT + file LICENSE
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:

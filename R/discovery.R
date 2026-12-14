@@ -1,18 +1,26 @@
 #' Discover local CUTEst problems and parameters
 #'
-#' `cutest_catalog()` lists local SIF files without compiling them. The second
-#' character of a CUTEst classification is `U` for an unconstrained problem.
-#' This is a hint. Opening a problem checks the decoded constraints and bounds.
-#' `cutest_parameters()` runs the decoder's `-show` command for one file.
+#' `cutest_catalog()` lists local SIF files without compiling them.
+#' `cutest_parameters()` asks the decoder which settings a file offers.
+#' Use these names and values in the `params` argument to [with_cutest()].
+#'
+#' The catalogue reads classifications from `CLASSF.DB` when available, then
+#' checks the headers of uncompressed files for missing entries. A `U` in
+#' the second position suggests an unconstrained problem. Opening the
+#' problem checks for constraints and finite bounds.
 #'
 #' @inheritParams with_cutest
-#' @return `cutest_catalog()` returns a data frame with the problem `name`,
-#'   `file`, `classification`, logical `unconstrained` hint and `compressed`
-#'   flag. Missing classification information gives `NA`. Unpack compressed
-#'   files before opening them. `cutest_parameters()` returns one row for each
-#'   listed choice, with parameter `name`, numeric `value`, decoder `literal`
-#'   and logical `integer` and `default` flags. If a file assigns a parameter
-#'   more than once, the last active assignment is marked as the default.
+#' @return `cutest_catalog()` returns a data frame with one row per file.
+#'   Use `name` to open the problem and `file` to locate it in `sif_dir`.
+#'   Both `classification` and the logical `unconstrained` flag are `NA` for
+#'   unknown classifications. Unpack files marked `compressed` before use.
+#'
+#'   `cutest_parameters()` returns a data frame with one row per listed
+#'   choice and zero rows if there are no parameters. Each row gives the
+#'   parameter `name`, numeric `value`, the decoder's spelling of that value
+#'   (`literal`) and logical flags for integer parameters (`integer`) and
+#'   default values (`default`). If a parameter has several active assignments,
+#'   the last one supplies the default.
 #' @examples
 #' \dontrun{
 #' catalog <- cutest_catalog()
@@ -67,16 +75,23 @@ cutest_parameters <- function(name, sif_dir = NULL) {
 
 #' Check a local CUTEst installation
 #'
-#' The package must already be linked to a working CUTEst shared library.
-#' Check the decoder, R's configured Fortran compiler and the SIF directory.
-#' Set `RCUTEST_SIFDECODER` or the `rcutest.sifdecoder` option to override
-#' the `sifdecoder` executable on the search path.
+#' Once rcutest loads, use this to find out whether R can locate the decoder,
+#' the Fortran compiler configured for R and your problem files. Set
+#' `build = TRUE` to test the whole process from decoding to evaluation.
+#'
+#' To select a decoder, set the `rcutest.sifdecoder` option or the
+#' `RCUTEST_SIFDECODER` environment variable, in that order of precedence.
+#' Otherwise rcutest looks for `sifdecoder` on your search path.
 #'
 #' @inheritParams with_cutest
-#' @param build If `TRUE`, also compile and evaluate the trusted local ARWHEAD
-#'   problem with 100 variables. This requires the problem file and an unused
-#'   CUTEst session.
-#' @return A data frame with `component`, logical `ok` and `detail` columns.
+#' @param build If `TRUE`, compile and evaluate ARWHEAD with 100 variables.
+#'   This requires `ARWHEAD.SIF` in the selected directory. Close any open
+#'   problem first.
+#' @return A data frame with one row per `component`. When `ok` is `FALSE`,
+#'   `detail` gives the error message. Otherwise it reports the CUTEst header
+#'   version, the resolved paths or the result of the optional evaluation.
+#'   The usual starting point for ARWHEAD with 100 variables gives 297.
+#' @seealso [cutest_catalog()], [with_cutest()]
 #' @examples
 #' cutest_check()
 #' @export

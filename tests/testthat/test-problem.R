@@ -105,6 +105,8 @@ test_that("derivatives agree with independent directional differences", {
     expect_error(p$gr(p$x0[-1]), "length")
     expect_error(p$fg(rep(NA_real_, n)), "finite")
     expect_error(p$hvp(p$x0, 0), "v must")
+    expect_error(p$hvp(p$x0, replace(v, n, Inf)), "v must be a finite")
+    expect_error(p$hvp(replace(p$x0, 1L, NaN), v), "par must be a finite")
   }
   with_cutest("ARWHEAD", check, list(N = 100))
   with_cutest("SROSENBR", check, list("N/2" = 25))

@@ -116,8 +116,8 @@ static SEXP start_problem(SEXP handle, SEXP library, SEXP data) {
         Rf_error("Invalid problem dimension %d", n);
 
     SEXP x = PROTECT(Rf_allocVector(REALSXP, n));
-    double *lo = (double *) R_alloc(n, sizeof(double));
-    double *hi = (double *) R_alloc(n, sizeof(double));
+    double *lo = (double *) R_alloc((size_t) n, sizeof(double));
+    double *hi = (double *) R_alloc((size_t) n, sizeof(double));
     const integer out = 6, buffer = 11;
     CUTEST_usetup(&status, &unit, &out, &buffer, &current.n, REAL(x), lo, hi);
     check(status, "setup");

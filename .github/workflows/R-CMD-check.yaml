@@ -1,0 +1,80 @@
+name: R-CMD-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Ubuntu / R release
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: posit-dev/setup-air@482cb5912394878ab5a63b75db0f9d19cc6df5ba # v1.0.3
+        with:
+          version: "0.13.0"
+      - name: Check formatting and shell scripts
+        run: |
+          air --version
+          air format . --check
+          shellcheck configure .github/download-cutest.sh
+
+      - uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          r-version: release
+          use-public-rspm: true
+
+      - name: Prepare CUTEst, SIFDecode and test problems
+        run: |
+          prefix="$RUNNER_TEMP/cutest"
+          sh .github/download-cutest.sh "$prefix"
+          {
+            echo "RCUTEST_PREFIX=$prefix"
+            echo "RCUTEST_SIFDECODER=$prefix/bin/sifdecoder"
+            echo "RCUTEST_SIF_DIR=$prefix/sif"
+          } >> "$GITHUB_ENV"
+          gfortran --version
+
+      - name: Check the C interface
+        shell: bash
+        run: |
+          r_include=$(Rscript -e 'cat(R.home("include"))')
+          headers=(-isystem "$r_include" -isystem "$RCUTEST_PREFIX/include")
+          # R registers callbacks of different arities through DL_FUNC.
+          clang -std=c11 -Wall -Wextra -Wconversion -Wshadow -Wstrict-prototypes \
+            -Wno-cast-function-type -Werror -fsyntax-only "${headers[@]}" src/bridge.c
+          clang --analyze -Xanalyzer -analyzer-werror -Xanalyzer -analyzer-output=text \
+            "${headers[@]}" src/bridge.c
+
+      - uses: r-lib/actions/setup-r-dependencies@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05 # v2.14.0
+        with:
+          extra-packages: any::rcmdcheck, any::lintr@3.4.0
+
+      - name: Check the installed package and require all native tests
+        env:
+          RCUTEST_REQUIRE_TESTS: "true"
+        shell: Rscript {0}
+        run: |
+          check <- rcmdcheck::rcmdcheck(args = "--no-manual", error_on = "note")
+          stopifnot(isTRUE(check$status == 0L))
+
+      - name: Lint R code
+        shell: Rscript {0}
+        run: |
+          stopifnot(as.character(packageVersion("lintr")) == "3.4.0")
+          lints <- lintr::lint_package()
+          print(lints)
+          quit(status = as.integer(length(lints) > 0L))

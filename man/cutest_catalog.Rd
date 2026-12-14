@@ -17,19 +17,28 @@ cutest_parameters(name, sif_dir = NULL)
 \item{name}{Exact local problem name without the \code{.SIF} extension.}
 }
 \value{
-\code{cutest_catalog()} returns a data frame with the problem \code{name},
-\code{file}, \code{classification}, logical \code{unconstrained} hint and \code{compressed}
-flag. Missing classification information gives \code{NA}. Unpack compressed
-files before opening them. \code{cutest_parameters()} returns one row for each
-listed choice, with parameter \code{name}, numeric \code{value}, decoder \code{literal}
-and logical \code{integer} and \code{default} flags. If a file assigns a parameter
-more than once, the last active assignment is marked as the default.
+\code{cutest_catalog()} returns a data frame with one row per file.
+Use \code{name} to open the problem and \code{file} to locate it in \code{sif_dir}.
+Both \code{classification} and the logical \code{unconstrained} flag are \code{NA} for
+unknown classifications. Unpack files marked \code{compressed} before use.
+
+\code{cutest_parameters()} returns a data frame with one row per listed
+choice and zero rows if there are no parameters. Each row gives the
+parameter \code{name}, numeric \code{value}, the decoder's spelling of that value
+(\code{literal}) and logical flags for integer parameters (\code{integer}) and
+default values (\code{default}). If a parameter has several active assignments,
+the last one supplies the default.
 }
 \description{
-\code{cutest_catalog()} lists local SIF files without compiling them. The second
-character of a CUTEst classification is \code{U} for an unconstrained problem.
-This is a hint. Opening a problem checks the decoded constraints and bounds.
-\code{cutest_parameters()} runs the decoder's \code{-show} command for one file.
+\code{cutest_catalog()} lists local SIF files without compiling them.
+\code{cutest_parameters()} asks the decoder which settings a file offers.
+Use these names and values in the \code{params} argument to \code{\link[=with_cutest]{with_cutest()}}.
+}
+\details{
+The catalogue reads classifications from \code{CLASSF.DB} when available, then
+checks the headers of uncompressed files for missing entries. A \code{U} in
+the second position suggests an unconstrained problem. Opening the
+problem checks for constraints and finite bounds.
 }
 \examples{
 \dontrun{
