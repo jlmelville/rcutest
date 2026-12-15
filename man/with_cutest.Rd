@@ -40,9 +40,10 @@ SROSENBR. Omitted parameters keep their defaults.}
 fit in the decoder's 12-character numeric field without rounding. The
 problem definition may impose further restrictions.}
 
-\item{sif_dir}{Directory of trusted local SIF files. Defaults to option
-\code{rcutest.sif_dir}, then environment variable \code{RCUTEST_SIF_DIR}, then
-\code{MASTSIF}. Generated code executes in this R process.}
+\item{sif_dir}{Directory of trusted local SIF files. If omitted, rcutest
+checks the \code{rcutest.sif_dir} option, then the \code{RCUTEST_SIF_DIR} and
+\code{MASTSIF} environment variables, then Homebrew's \code{mastsif} directory.
+Generated code executes in this R process.}
 
 \item{start}{Starting vector number. Use 2 or 3 only when the file
 provides that many starting points.}

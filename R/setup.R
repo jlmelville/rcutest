@@ -4,11 +4,32 @@ check_string <- function(x, label) {
   }
 }
 
+homebrew_path <- function(...) {
+  prefix <- Sys.getenv("HOMEBREW_PREFIX")
+  if (!nzchar(prefix)) {
+    # R launched outside a shell may not inherit Homebrew's environment.
+    if (!startsWith(R.version$os, "darwin")) {
+      return("")
+    }
+    arm <- R.version$arch %in% c("aarch64", "arm64")
+    prefix <- if (arm) "/opt/homebrew" else "/usr/local"
+  }
+  file.path(prefix, "opt", ...)
+}
+
+env_path <- function(name) {
+  path <- Sys.getenv(name, NA_character_)
+  if (!is.na(path)) path
+}
+
 sif_directory <- function(sif_dir) {
   if (is.null(sif_dir)) {
-    sif_dir <- getOption(
-      "rcutest.sif_dir",
-      Sys.getenv("RCUTEST_SIF_DIR", Sys.getenv("MASTSIF"))
+    sif_dir <- getOption("rcutest.sif_dir", env_path("RCUTEST_SIF_DIR"))
+  }
+  if (is.null(sif_dir)) {
+    sif_dir <- Sys.getenv(
+      "MASTSIF",
+      homebrew_path("mastsif", "share", "mastsif")
     )
   }
   check_string(sif_dir, "sif_dir (or RCUTEST_SIF_DIR)")
@@ -19,12 +40,16 @@ sif_directory <- function(sif_dir) {
 }
 
 decoder_path <- function() {
-  decoder <- getOption(
-    "rcutest.sifdecoder",
-    Sys.getenv("RCUTEST_SIFDECODER", "sifdecoder")
-  )
-  check_string(decoder, "sifdecoder path")
-  path <- Sys.which(path.expand(decoder))
+  decoder <- getOption("rcutest.sifdecoder", env_path("RCUTEST_SIFDECODER"))
+  if (is.null(decoder)) {
+    path <- Sys.which("sifdecoder")
+    if (!nzchar(path)) {
+      path <- Sys.which(homebrew_path("sifdecode", "bin", "sifdecoder"))
+    }
+  } else {
+    check_string(decoder, "sifdecoder path")
+    path <- Sys.which(path.expand(decoder))
+  }
   if (!nzchar(path)) {
     stop(
       "Cannot run sifdecoder. Set RCUTEST_SIFDECODER to its path.",

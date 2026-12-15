@@ -10,9 +10,10 @@ cutest_catalog(sif_dir = NULL)
 cutest_parameters(name, sif_dir = NULL)
 }
 \arguments{
-\item{sif_dir}{Directory of trusted local SIF files. Defaults to option
-\code{rcutest.sif_dir}, then environment variable \code{RCUTEST_SIF_DIR}, then
-\code{MASTSIF}. Generated code executes in this R process.}
+\item{sif_dir}{Directory of trusted local SIF files. If omitted, rcutest
+checks the \code{rcutest.sif_dir} option, then the \code{RCUTEST_SIF_DIR} and
+\code{MASTSIF} environment variables, then Homebrew's \code{mastsif} directory.
+Generated code executes in this R process.}
 
 \item{name}{Exact local problem name without the \code{.SIF} extension.}
 }

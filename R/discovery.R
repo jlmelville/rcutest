@@ -81,7 +81,12 @@ cutest_parameters <- function(name, sif_dir = NULL) {
 #'
 #' To select a decoder, set the `rcutest.sifdecoder` option or the
 #' `RCUTEST_SIFDECODER` environment variable, in that order of precedence.
-#' Otherwise rcutest looks for `sifdecoder` on your search path.
+#' Otherwise rcutest looks for `sifdecoder` on your search path, then in
+#' Homebrew's `sifdecode` installation.
+#'
+#' To find the decoder and SIF files, rcutest uses `HOMEBREW_PREFIX` if set.
+#' On macOS it otherwise checks the default Homebrew location for your R
+#' architecture. This works even when R starts outside a terminal.
 #'
 #' @inheritParams with_cutest
 #' @param build If `TRUE`, compile and evaluate ARWHEAD with 100 variables.

@@ -24,6 +24,38 @@ test_that("configuration diagnostics report missing paths independently", {
   expect_error(cutest_check(NA), "build")
 })
 
+test_that("Homebrew supplies missing paths without overriding user settings", {
+  prefix <- withr::local_tempdir()
+  sif <- file.path(prefix, "opt", "mastsif", "share", "mastsif")
+  bin <- file.path(prefix, "opt", "sifdecode", "bin")
+  dir.create(sif, recursive = TRUE)
+  dir.create(bin, recursive = TRUE)
+  decoder <- file.path(bin, "sifdecoder")
+  file.create(decoder)
+  Sys.chmod(decoder, "0755")
+  writeLines("* classification OUR2-AN-V-0", file.path(sif, "FREE.SIF"))
+  withr::local_options(rcutest.sif_dir = NULL, rcutest.sifdecoder = NULL)
+  withr::local_envvar(c(
+    HOMEBREW_PREFIX = prefix,
+    RCUTEST_SIFDECODER = NA,
+    RCUTEST_SIF_DIR = NA,
+    MASTSIF = NA,
+    PATH = "/usr/bin:/bin"
+  ))
+
+  expect_identical(cutest_catalog()$name, "FREE")
+  check <- cutest_check()
+  expect_identical(
+    check$detail[check$component == "sifdecoder"],
+    normalizePath(decoder)
+  )
+
+  withr::local_envvar(c(MASTSIF = prefix, RCUTEST_SIFDECODER = tempfile()))
+  expect_equal(nrow(cutest_catalog()), 0L)
+  check <- cutest_check()
+  expect_false(check$ok[check$component == "sifdecoder"])
+})
+
 test_that("a directory override works without a classification database", {
   base <- require_sif("ARWHEAD", "SROSENBR")
   dir <- tempfile("trusted files ")

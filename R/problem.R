@@ -26,9 +26,10 @@
 #' @param force Allow unlisted values for known SIF parameters. Values must
 #'   fit in the decoder's 12-character numeric field without rounding. The
 #'   problem definition may impose further restrictions.
-#' @param sif_dir Directory of trusted local SIF files. Defaults to option
-#'   `rcutest.sif_dir`, then environment variable `RCUTEST_SIF_DIR`, then
-#'   `MASTSIF`. Generated code executes in this R process.
+#' @param sif_dir Directory of trusted local SIF files. If omitted, rcutest
+#'   checks the `rcutest.sif_dir` option, then the `RCUTEST_SIF_DIR` and
+#'   `MASTSIF` environment variables, then Homebrew's `mastsif` directory.
+#'   Generated code executes in this R process.
 #' @param start Starting vector number. Use 2 or 3 only when the file
 #'   provides that many starting points.
 #' @param rebuild Recompile even if a matching build is cached.

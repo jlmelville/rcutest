@@ -15,7 +15,8 @@ esac
 
 prefix=${RCUTEST_PREFIX:-}
 if [ -z "$prefix" ]; then
-    for dir in /usr/local /opt/homebrew /usr; do
+    for dir in "${HOMEBREW_PREFIX:-}" /usr/local /opt/homebrew /usr; do
+        [ -n "$dir" ] || continue
         if [ -f "$dir/include/cutest.h" ] && [ -f "$dir/lib/libcutest_double.$suffix" ]; then
             prefix=$dir
             break

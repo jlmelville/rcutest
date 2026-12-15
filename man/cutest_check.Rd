@@ -11,9 +11,10 @@ cutest_check(build = FALSE, sif_dir = NULL)
 This requires \code{ARWHEAD.SIF} in the selected directory. Close any open
 problem first.}
 
-\item{sif_dir}{Directory of trusted local SIF files. Defaults to option
-\code{rcutest.sif_dir}, then environment variable \code{RCUTEST_SIF_DIR}, then
-\code{MASTSIF}. Generated code executes in this R process.}
+\item{sif_dir}{Directory of trusted local SIF files. If omitted, rcutest
+checks the \code{rcutest.sif_dir} option, then the \code{RCUTEST_SIF_DIR} and
+\code{MASTSIF} environment variables, then Homebrew's \code{mastsif} directory.
+Generated code executes in this R process.}
 }
 \value{
 A data frame with one row per \code{component}. When \code{ok} is \code{FALSE},
@@ -29,7 +30,12 @@ the Fortran compiler configured for R and your problem files. Set
 \details{
 To select a decoder, set the \code{rcutest.sifdecoder} option or the
 \code{RCUTEST_SIFDECODER} environment variable, in that order of precedence.
-Otherwise rcutest looks for \code{sifdecoder} on your search path.
+Otherwise rcutest looks for \code{sifdecoder} on your search path, then in
+Homebrew's \code{sifdecode} installation.
+
+To find the decoder and SIF files, rcutest uses \code{HOMEBREW_PREFIX} if set.
+On macOS it otherwise checks the default Homebrew location for your R
+architecture. This works even when R starts outside a terminal.
 }
 \examples{
 cutest_check()
